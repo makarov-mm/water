@@ -75,8 +75,8 @@ WaterMesh::~WaterMesh()
 void WaterMesh::render(const Texture2D& heightField,
                        int simSize,
                        const Texture2D& tableColor,
-                       const float* viewProj,
-                       float camX, float camY, float camZ,
+                       std::span<const float, 16> viewProj,
+                       const Vec3& cameraPos,
                        int screenWidth, int screenHeight,
                        float baseHeight,
                        float heightScale,
@@ -99,7 +99,7 @@ void WaterMesh::render(const Texture2D& heightField,
                       static_cast<float>(screenHeight));
     const float texel = 1.0f / static_cast<float>(simSize);
     m_shader->setVec2("uTexelSim", texel, texel);
-    m_shader->setVec3("uCameraPos", camX, camY, camZ);
+    m_shader->setVec3("uCameraPos", cameraPos.x, cameraPos.y, cameraPos.z);
 
     glBindVertexArray(m_vao);
     glDrawElements(GL_TRIANGLES, m_indexCount, GL_UNSIGNED_INT, nullptr);

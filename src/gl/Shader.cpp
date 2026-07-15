@@ -2,13 +2,13 @@
 
 #include "gl/GlslUtil.hpp"
 
-Shader::Shader(const std::string& vertPath,
-               const std::string& fragPath,
-               const std::vector<std::string>& defines)
+#include <array>
+
+Shader::Shader(std::string_view vertPath, std::string_view fragPath)
 {
-    GLuint vert = glsl::compile(GL_VERTEX_SHADER, vertPath, defines);
-    GLuint frag = glsl::compile(GL_FRAGMENT_SHADER, fragPath, defines);
-    m_program = glsl::link({vert, frag});
+    const GLuint vert = glsl::compile(GL_VERTEX_SHADER, vertPath);
+    const GLuint frag = glsl::compile(GL_FRAGMENT_SHADER, fragPath);
+    m_program = glsl::link(std::array{vert, frag});
 }
 
 Shader::~Shader()
@@ -49,7 +49,7 @@ void Shader::setVec4(const char* name, float x, float y, float z, float w) const
     glUniform4f(glGetUniformLocation(m_program, name), x, y, z, w);
 }
 
-void Shader::setMat4(const char* name, const float* columnMajor16) const
+void Shader::setMat4(const char* name, std::span<const float, 16> columnMajor) const
 {
-    glUniformMatrix4fv(glGetUniformLocation(m_program, name), 1, GL_FALSE, columnMajor16);
+    glUniformMatrix4fv(glGetUniformLocation(m_program, name), 1, GL_FALSE, columnMajor.data());
 }

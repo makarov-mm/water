@@ -2,8 +2,8 @@
 
 #include <glad/gl.h>
 
-#include <cstdio>
 #include <cstdlib>
+#include <print>
 
 namespace
 {
@@ -14,29 +14,23 @@ namespace
     constexpr int kContextProfileMaskArb  = 0x9126;
     constexpr int kContextCoreProfileBit  = 0x00000001;
 
-    typedef HGLRC(WINAPI* PfnWglCreateContextAttribsArb)(HDC, HGLRC, const int*);
+    using PfnWglCreateContextAttribsArb = HGLRC(WINAPI*)(HDC, HGLRC, const int*);
 
     const char* kClassName = "RealtimeWaterWindowClass";
 }
 
 Win32Window::Win32Window(int width, int height, const char* title)
-    : m_width(width), m_height(height)
+    : m_width(width), m_height(height), m_start(std::chrono::steady_clock::now())
 {
-    LARGE_INTEGER freq;
-    LARGE_INTEGER start;
-    QueryPerformanceFrequency(&freq);
-    QueryPerformanceCounter(&start);
-    m_freq = freq.QuadPart;
-    m_start = start.QuadPart;
-
     HINSTANCE instance = GetModuleHandle(nullptr);
 
-    WNDCLASSA wc = {};
-    wc.style = CS_OWNDC;
-    wc.lpfnWndProc = wndProc;
-    wc.hInstance = instance;
-    wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wc.lpszClassName = kClassName;
+    const WNDCLASSA wc{
+        .style = CS_OWNDC,
+        .lpfnWndProc = wndProc,
+        .hInstance = instance,
+        .hCursor = LoadCursor(nullptr, IDC_ARROW),
+        .lpszClassName = kClassName,
+    };
     RegisterClassA(&wc);
 
     // Adjust so the client area matches the requested size.
@@ -52,7 +46,7 @@ Win32Window::Win32Window(int width, int height, const char* title)
 
     if (m_hwnd == nullptr)
     {
-        std::fprintf(stderr, "Failed to create window\n");
+        std::println(stderr, "Failed to create window");
         std::exit(EXIT_FAILURE);
     }
 
@@ -83,20 +77,21 @@ Win32Window::~Win32Window()
 
 void Win32Window::createContext()
 {
-    PIXELFORMATDESCRIPTOR pfd = {};
-    pfd.nSize = sizeof(pfd);
-    pfd.nVersion = 1;
-    pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-    pfd.iPixelType = PFD_TYPE_RGBA;
-    pfd.cColorBits = 32;
-    pfd.cDepthBits = 24;
-    pfd.cStencilBits = 8;
-    pfd.iLayerType = PFD_MAIN_PLANE;
+    const PIXELFORMATDESCRIPTOR pfd{
+        .nSize = sizeof(PIXELFORMATDESCRIPTOR),
+        .nVersion = 1,
+        .dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
+        .iPixelType = PFD_TYPE_RGBA,
+        .cColorBits = 32,
+        .cDepthBits = 24,
+        .cStencilBits = 8,
+        .iLayerType = PFD_MAIN_PLANE,
+    };
 
     const int pixelFormat = ChoosePixelFormat(m_hdc, &pfd);
     if (pixelFormat == 0 || !SetPixelFormat(m_hdc, pixelFormat, &pfd))
     {
-        std::fprintf(stderr, "Failed to set pixel format\n");
+        std::println(stderr, "Failed to set pixel format");
         std::exit(EXIT_FAILURE);
     }
 
@@ -137,7 +132,7 @@ void Win32Window::createContext()
 
     if (!LoadOpenGLFunctions())
     {
-        std::fprintf(stderr, "Failed to load required OpenGL 4.5 functions\n");
+        std::println(stderr, "Failed to load required OpenGL 4.5 functions");
         std::exit(EXIT_FAILURE);
     }
 }
@@ -230,7 +225,6 @@ bool Win32Window::escapePressed() const
 
 double Win32Window::time() const
 {
-    LARGE_INTEGER now;
-    QueryPerformanceCounter(&now);
-    return static_cast<double>(now.QuadPart - m_start) / static_cast<double>(m_freq);
+    const auto elapsed = std::chrono::steady_clock::now() - m_start;
+    return std::chrono::duration<double>(elapsed).count();
 }

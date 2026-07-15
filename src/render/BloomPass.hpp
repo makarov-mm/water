@@ -23,7 +23,7 @@ public:
     void process(const Texture2D& hdr, const ScreenQuad& quad);
 
     // The blurred bloom result, valid after process().
-    const Texture2D& result() const;
+    [[nodiscard]] const Texture2D& result() const;
 
 private:
     int m_width = 0;
@@ -35,8 +35,6 @@ private:
 
     std::unique_ptr<Shader> m_bright;
     std::unique_ptr<Shader> m_blur;
-
-    int m_resultBuffer = 0;
 
     static constexpr int kIterations = 5;
 };

@@ -2,13 +2,17 @@
 
 #include "gl/GlslUtil.hpp"
 
-static constexpr int kLocalSize = 16;
+#include <array>
 
-ComputeShader::ComputeShader(const std::string& path,
-                             const std::vector<std::string>& defines)
+namespace
 {
-    GLuint cs = glsl::compile(GL_COMPUTE_SHADER, path, defines);
-    m_program = glsl::link({cs});
+    constexpr int kLocalSize = 16;
+}
+
+ComputeShader::ComputeShader(std::string_view path)
+{
+    const GLuint cs = glsl::compile(GL_COMPUTE_SHADER, path);
+    m_program = glsl::link(std::array{cs});
 }
 
 ComputeShader::~ComputeShader()

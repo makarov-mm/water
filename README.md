@@ -1,9 +1,22 @@
 # Realtime Water
 
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/makarov-mm?style=flat&logo=github)](https://github.com/sponsors/makarov-mm)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![C++26](https://img.shields.io/badge/dialect-C%2B%2B26-blue)](https://en.cppreference.com/w/cpp/26)
+![OpenGL](https://img.shields.io/badge/OpenGL-5586A4?logo=opengl&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/makarov-mm/)
+[![Threads](https://img.shields.io/badge/Threads-000000?logo=threads&logoColor=white)](https://www.threads.net/@m.m.makarov)
+[![Instagram](https://img.shields.io/badge/Instagram-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/m.m.makarov/)
+
 Interactive water on a checkerboard table, rendered with native OpenGL 4.5.
 The surface rests still until you touch it: press and drag the left mouse
 button to dip the surface and send out waves. They propagate, reflect off the
 table edges, interfere and slowly fade.
+
+## Screenshot
+
+![Screenshot](screenshot.png)
 
 Everything runs in compute and fragment shaders. There is no CPU side physics
 and no external asset. The table, the water shading and the waves are all
@@ -36,18 +49,20 @@ The frame is a small pipeline.
 
 ## Build
 
-This is a self contained Visual Studio 2022 solution. There are no external
+This is a self contained Visual Studio 2026 solution. There are no external
 dependencies, no package manager and nothing to download. The window and the
 GL 4.5 core context are created with Win32 and WGL, and the modern GL entry
 points are resolved by a small loader in `external`.
 
-1. Open `RealtimeWater.sln` in Visual Studio 2022.
+1. Open `RealtimeWater.sln` in Visual Studio 2026.
 2. Pick the `Release` or `Debug` configuration, platform `x64`.
 3. Build and run with F5.
 
-Requirements: the v143 toolset (Visual Studio 2022) and the Windows 10 SDK,
-both part of the Desktop development with C++ workload. A GPU and driver that
-expose OpenGL 4.5 are needed at runtime.
+Requirements: the v145 toolset (Visual Studio 2026) and the Windows 10 SDK,
+both part of the Desktop development with C++ workload. The code targets C++26
+and is compiled with /std:c++latest, since MSVC does not offer a dedicated
+/std:c++26 switch yet. A GPU and driver that expose OpenGL 4.5 are needed at
+runtime.
 
 The app links only `opengl32.lib`, `gdi32.lib` and `user32.lib`. The build uses
 the Console subsystem on purpose, so shader compile logs and the loader report
@@ -101,3 +116,33 @@ external      the minimal GL 4.5 loader that replaces glad
 shaders/compute  the wave and splat passes
 shaders/render   the table, water and post chain
 ```
+
+## License
+
+MIT License
+
+Copyright (c) 2026 Mykhailo Makarov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Support
+
+If you found this project interesting or useful, you can support my work:
+
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/makarov-mm?style=flat&logo=github)](https://github.com/sponsors/makarov-mm)

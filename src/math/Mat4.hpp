@@ -2,6 +2,7 @@
 
 #include "math/Vec3.hpp"
 
+#include <array>
 #include <cmath>
 
 // Minimal column major 4x4 matrix, matching the OpenGL convention, with just
@@ -9,9 +10,9 @@
 struct Mat4
 {
     // Column major storage: m[column * 4 + row].
-    float m[16] = {};
+    std::array<float, 16> m{};
 
-    static Mat4 identity()
+    static constexpr Mat4 identity()
     {
         Mat4 r;
         r.m[0] = r.m[5] = r.m[10] = r.m[15] = 1.0f;
@@ -46,7 +47,7 @@ struct Mat4
         return r;
     }
 
-    Mat4 operator*(const Mat4& b) const
+    constexpr Mat4 operator*(const Mat4& b) const
     {
         Mat4 r;
         for (int col = 0; col < 4; ++col)
@@ -56,9 +57,10 @@ struct Mat4
                 float sum = 0.0f;
                 for (int k = 0; k < 4; ++k)
                 {
-                    sum += m[k * 4 + row] * b.m[col * 4 + k];
+                    sum += m[static_cast<size_t>(k * 4 + row)]
+                         * b.m[static_cast<size_t>(col * 4 + k)];
                 }
-                r.m[col * 4 + row] = sum;
+                r.m[static_cast<size_t>(col * 4 + row)] = sum;
             }
         }
         return r;

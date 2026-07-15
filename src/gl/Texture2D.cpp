@@ -2,7 +2,7 @@
 
 Texture2D::Texture2D(int width, int height, GLenum internalFormat,
                      GLenum filter, GLenum wrap)
-    : m_width(width), m_height(height), m_internalFormat(internalFormat)
+    : m_internalFormat(internalFormat)
 {
     glCreateTextures(GL_TEXTURE_2D, 1, &m_id);
     glTextureStorage2D(m_id, 1, internalFormat, width, height);

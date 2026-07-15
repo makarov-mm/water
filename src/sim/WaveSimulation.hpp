@@ -2,6 +2,7 @@
 
 #include <glad/gl.h>
 
+#include <array>
 #include <memory>
 
 class Texture2D;
@@ -30,17 +31,20 @@ public:
     // Negative amounts push the surface down, which reads as a finger dip.
     void addDrop(float nx, float ny, float radiusCells, float amount);
 
-    int width() const { return m_width; }
+    [[nodiscard]] int width() const { return m_width; }
 
     // The renderer reads the current height from the .r channel.
-    const Texture2D& heightTexture() const { return *m_field[m_cur]; }
+    [[nodiscard]] const Texture2D& heightTexture() const
+    {
+        return *m_field[static_cast<size_t>(m_cur)];
+    }
 
 private:
     int m_width = 0;
     int m_height = 0;
     int m_cur = 0;
 
-    std::unique_ptr<Texture2D> m_field[2];
+    std::array<std::unique_ptr<Texture2D>, 2> m_field;
     std::unique_ptr<ComputeShader> m_waveShader;
     std::unique_ptr<ComputeShader> m_splatShader;
 

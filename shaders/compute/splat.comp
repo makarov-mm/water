@@ -1,8 +1,8 @@
-// Adds a Gaussian blob of a value into a field in place. Used to inject both
-// velocity impulses and dye. OUT_FMT selects RG or RGBA at compile time.
+// Adds a Gaussian blob of a value into the wave field in place. Used to
+// inject mouse drops into the current height channel.
 layout(local_size_x = 16, local_size_y = 16) in;
 
-layout(OUT_FMT, binding = 0) uniform image2D uTarget;
+layout(rg32f, binding = 0) uniform image2D uTarget;
 
 uniform vec2  uPoint;   // normalized center (0..1)
 uniform vec2  uGrid;    // grid size in cells

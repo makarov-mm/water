@@ -1,8 +1,11 @@
 #pragma once
 
+#include "math/Vec3.hpp"
+
 #include <glad/gl.h>
 
 #include <memory>
+#include <span>
 
 class Shader;
 class Texture2D;
@@ -22,8 +25,8 @@ public:
     void render(const Texture2D& heightField,
                 int simSize,
                 const Texture2D& tableColor,
-                const float* viewProj,
-                float camX, float camY, float camZ,
+                std::span<const float, 16> viewProj,
+                const Vec3& cameraPos,
                 int screenWidth, int screenHeight,
                 float baseHeight,
                 float heightScale,

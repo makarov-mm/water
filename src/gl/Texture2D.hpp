@@ -3,8 +3,8 @@
 #include <glad/gl.h>
 
 // A 2D texture used both as a sampled input and as an image store target.
-// Filtering defaults to linear so that semi Lagrangian advection reads
-// bilinearly, and wrapping defaults to clamp to edge for stable boundaries.
+// Filtering defaults to linear so that height field sampling reads bilinearly,
+// and wrapping defaults to clamp to edge for stable boundaries.
 class Texture2D
 {
 public:
@@ -15,10 +15,7 @@ public:
     Texture2D(const Texture2D&) = delete;
     Texture2D& operator=(const Texture2D&) = delete;
 
-    GLuint id() const { return m_id; }
-    int width() const { return m_width; }
-    int height() const { return m_height; }
-    GLenum internalFormat() const { return m_internalFormat; }
+    [[nodiscard]] GLuint id() const { return m_id; }
 
     // Binds this texture to a sampler unit.
     void bindUnit(GLuint unit) const;
@@ -31,7 +28,5 @@ public:
 
 private:
     GLuint m_id = 0;
-    int m_width = 0;
-    int m_height = 0;
     GLenum m_internalFormat = GL_RGBA16F;
 };

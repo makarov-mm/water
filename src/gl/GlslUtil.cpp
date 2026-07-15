@@ -1,8 +1,9 @@
 #include "gl/GlslUtil.hpp"
 
-#include <cstdio>
 #include <cstdlib>
+#include <format>
 #include <fstream>
+#include <print>
 #include <sstream>
 
 #ifndef SHADER_DIR
@@ -16,7 +17,7 @@ namespace glsl
         std::ifstream file(path, std::ios::in | std::ios::binary);
         if (!file)
         {
-            std::fprintf(stderr, "Failed to open shader file: %s\n", path.c_str());
+            std::println(stderr, "Failed to open shader file: {}", path);
             std::exit(EXIT_FAILURE);
         }
         std::stringstream ss;
@@ -24,19 +25,10 @@ namespace glsl
         return ss.str();
     }
 
-    GLuint compile(GLenum stage,
-                   const std::string& relativePath,
-                   const std::vector<std::string>& defines)
+    GLuint compile(GLenum stage, std::string_view relativePath)
     {
-        const std::string fullPath = std::string(SHADER_DIR) + "/" + relativePath;
-        const std::string body = readFile(fullPath);
-
-        std::string source = "#version 450 core\n";
-        for (const std::string& def : defines)
-        {
-            source += "#define " + def + "\n";
-        }
-        source += body;
+        const std::string fullPath = std::format("{}/{}", SHADER_DIR, relativePath);
+        const std::string source = std::format("#version 450 core\n{}", readFile(fullPath));
 
         const char* cstr = source.c_str();
         GLuint shader = glCreateShader(stage);
@@ -51,14 +43,13 @@ namespace glsl
             glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &length);
             std::string log(static_cast<size_t>(length), '\0');
             glGetShaderInfoLog(shader, length, nullptr, log.data());
-            std::fprintf(stderr, "Compile error in %s:\n%s\n",
-                         relativePath.c_str(), log.c_str());
+            std::println(stderr, "Compile error in {}:\n{}", relativePath, log);
             std::exit(EXIT_FAILURE);
         }
         return shader;
     }
 
-    GLuint link(const std::vector<GLuint>& shaders)
+    GLuint link(std::span<const GLuint> shaders)
     {
         GLuint program = glCreateProgram();
         for (GLuint s : shaders)
@@ -75,7 +66,7 @@ namespace glsl
             glGetProgramiv(program, GL_INFO_LOG_LENGTH, &length);
             std::string log(static_cast<size_t>(length), '\0');
             glGetProgramInfoLog(program, length, nullptr, log.data());
-            std::fprintf(stderr, "Link error:\n%s\n", log.c_str());
+            std::println(stderr, "Link error:\n{}", log);
             std::exit(EXIT_FAILURE);
         }
 

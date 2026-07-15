@@ -30,13 +30,13 @@ void BloomPass::process(const Texture2D& hdr, const ScreenQuad& quad)
     m_bright->setFloat("uKnee", 0.6f);
     quad.draw();
 
-    // Ping pong blur. Horizontal reads A writes B, vertical reads B writes A.
+    // Ping pong blur. Horizontal reads A writes B, vertical reads B writes A,
+    // so the result always ends up in buffer A.
     const float texelX = 1.0f / static_cast<float>(m_width);
     const float texelY = 1.0f / static_cast<float>(m_height);
     m_blur->use();
     m_blur->setInt("uImage", 0);
 
-    int current = 0; // 0 means data is in buffer A
     for (int i = 0; i < kIterations; ++i)
     {
         // Horizontal.
@@ -52,11 +52,7 @@ void BloomPass::process(const Texture2D& hdr, const ScreenQuad& quad)
         m_bufferB->bindUnit(0);
         m_blur->setVec2("uDirection", 0.0f, texelY);
         quad.draw();
-
-        current = 0; // result lands back in buffer A each iteration
     }
-
-    m_resultBuffer = current;
 }
 
 const Texture2D& BloomPass::result() const

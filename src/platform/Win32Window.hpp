@@ -8,6 +8,8 @@
 #endif
 #include <windows.h>
 
+#include <chrono>
+
 // Creates a window and a core profile OpenGL 4.5 context with WGL, and exposes
 // the small slice of input and timing the application needs. This replaces the
 // GLFW dependency so the Visual Studio build is fully self contained.
@@ -24,7 +26,7 @@ public:
     void pollEvents();
 
     // True once the window has been asked to close.
-    bool shouldClose() const { return m_shouldClose; }
+    [[nodiscard]] bool shouldClose() const { return m_shouldClose; }
 
     // Presents the back buffer.
     void swapBuffers();
@@ -38,11 +40,11 @@ public:
     // Cursor position in client pixels, origin at the top left.
     void cursorPos(double& x, double& y) const;
 
-    bool leftMouseDown() const;
-    bool escapePressed() const;
+    [[nodiscard]] bool leftMouseDown() const;
+    [[nodiscard]] bool escapePressed() const;
 
-    // Seconds since construction, from a high resolution timer.
-    double time() const;
+    // Seconds since construction, from a monotonic clock.
+    [[nodiscard]] double time() const;
 
 private:
     void createContext();
@@ -58,6 +60,5 @@ private:
     bool m_shouldClose = false;
     bool m_resized = false;
 
-    long long m_freq = 0;
-    long long m_start = 0;
+    std::chrono::steady_clock::time_point m_start;
 };

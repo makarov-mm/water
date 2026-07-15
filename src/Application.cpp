@@ -15,14 +15,15 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace
 {
     // A fixed oblique camera looking down at the table.
-    const Vec3 kCameraEye{0.0f, 1.35f, 2.1f};
-    const Vec3 kCameraTarget{0.0f, 0.0f, 0.0f};
-    const Vec3 kCameraUp{0.0f, 1.0f, 0.0f};
-    constexpr float kFovYRadians = 45.0f * 3.14159265f / 180.0f;
+    constexpr Vec3 kCameraEye{0.0f, 1.35f, 2.1f};
+    constexpr Vec3 kCameraTarget{0.0f, 0.0f, 0.0f};
+    constexpr Vec3 kCameraUp{0.0f, 1.0f, 0.0f};
+    constexpr float kFovYRadians = 45.0f * std::numbers::pi_v<float> / 180.0f;
 }
 
 Application::Application()
@@ -40,20 +41,10 @@ Application::Application()
     createScreenTargets(m_width, m_height);
 }
 
-Application::~Application()
-{
-    // Reset GL owning resources before the context is destroyed by the window.
-    m_bloom.reset();
-    m_mesh.reset();
-    m_table.reset();
-    m_sim.reset();
-    m_composite.reset();
-    m_quad.reset();
-    m_sceneFbo.reset();
-    m_tableColor.reset();
-    m_sceneColor.reset();
-    m_window.reset();
-}
+// Members are destroyed in reverse declaration order, and m_window is declared
+// first, so every GL owning resource is released while the context still
+// exists. Defined here because the header only forward declares the types.
+Application::~Application() = default;
 
 void Application::createScreenTargets(int width, int height)
 {
@@ -170,8 +161,7 @@ void Application::renderFrame(float time)
 
     // Displaced water mesh on top of the table.
     m_mesh->render(m_sim->heightTexture(), m_sim->width(), *m_tableColor,
-                   viewProj.m,
-                   kCameraEye.x, kCameraEye.y, kCameraEye.z,
+                   viewProj.m, kCameraEye,
                    m_width, m_height, kBaseHeight, kHeightScale, time);
 
     glDisable(GL_DEPTH_TEST);

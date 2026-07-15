@@ -3,6 +3,7 @@
 #include <glad/gl.h>
 
 #include <memory>
+#include <span>
 
 class Shader;
 
@@ -17,7 +18,7 @@ public:
     TableRenderer(const TableRenderer&) = delete;
     TableRenderer& operator=(const TableRenderer&) = delete;
 
-    void render(const float* viewProj) const;
+    void render(std::span<const float, 16> viewProj) const;
 
 private:
     std::unique_ptr<Shader> m_shader;

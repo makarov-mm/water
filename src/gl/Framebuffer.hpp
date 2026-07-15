@@ -5,7 +5,7 @@
 class Texture2D;
 
 // A framebuffer with a single color attachment. Used for the offscreen HDR
-// targets in the render chain (scene, bloom mips).
+// targets in the render chain (scene, bloom buffers).
 class Framebuffer
 {
 public:
@@ -26,8 +26,6 @@ public:
     void bind(int width, int height) const;
 
     static void bindDefault(int width, int height);
-
-    GLuint id() const { return m_id; }
 
 private:
     GLuint m_id = 0;

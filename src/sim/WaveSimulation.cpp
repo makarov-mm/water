@@ -8,14 +8,13 @@
 WaveSimulation::WaveSimulation(int width, int height)
     : m_width(width), m_height(height)
 {
-    for (int i = 0; i < 2; ++i)
+    for (auto& field : m_field)
     {
-        m_field[i] = std::make_unique<Texture2D>(width, height, GL_RG32F);
+        field = std::make_unique<Texture2D>(width, height, GL_RG32F);
     }
 
     m_waveShader = std::make_unique<ComputeShader>("compute/wave.comp");
-    m_splatShader = std::make_unique<ComputeShader>(
-        "compute/splat.comp", std::vector<std::string>{"OUT_FMT rg32f"});
+    m_splatShader = std::make_unique<ComputeShader>("compute/splat.comp");
 }
 
 WaveSimulation::~WaveSimulation() = default;
@@ -36,8 +35,8 @@ void WaveSimulation::step(float dt)
     for (int i = 0; i < substeps; ++i)
     {
         const int next = 1 - m_cur;
-        m_field[m_cur]->bindUnit(0);
-        m_field[next]->bindImage(0, GL_WRITE_ONLY);
+        m_field[static_cast<size_t>(m_cur)]->bindUnit(0);
+        m_field[static_cast<size_t>(next)]->bindImage(0, GL_WRITE_ONLY);
         m_waveShader->dispatch(m_width, m_height);
         m_cur = next;
     }
@@ -49,7 +48,7 @@ void WaveSimulation::addDrop(float nx, float ny, float radiusCells, float amount
     // the previous height gives the drop an initial velocity, which is what
     // makes a ring expand from it.
     m_splatShader->use();
-    m_field[m_cur]->bindImage(0, GL_READ_WRITE);
+    m_field[static_cast<size_t>(m_cur)]->bindImage(0, GL_READ_WRITE);
     m_splatShader->setVec2("uPoint", nx, ny);
     m_splatShader->setVec2("uGrid", static_cast<float>(m_width), static_cast<float>(m_height));
     m_splatShader->setFloat("uRadius", radiusCells);

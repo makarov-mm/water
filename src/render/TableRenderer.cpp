@@ -18,7 +18,7 @@ TableRenderer::~TableRenderer()
     }
 }
 
-void TableRenderer::render(const float* viewProj) const
+void TableRenderer::render(std::span<const float, 16> viewProj) const
 {
     m_shader->use();
     m_shader->setMat4("uViewProj", viewProj);

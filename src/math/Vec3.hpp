@@ -10,13 +10,13 @@ struct Vec3
     float y = 0.0f;
     float z = 0.0f;
 
-    Vec3 operator-(const Vec3& o) const { return {x - o.x, y - o.y, z - o.z}; }
-    Vec3 operator+(const Vec3& o) const { return {x + o.x, y + o.y, z + o.z}; }
-    Vec3 operator*(float s) const { return {x * s, y * s, z * s}; }
+    constexpr Vec3 operator-(const Vec3& o) const { return {x - o.x, y - o.y, z - o.z}; }
+    constexpr Vec3 operator+(const Vec3& o) const { return {x + o.x, y + o.y, z + o.z}; }
+    constexpr Vec3 operator*(float s) const { return {x * s, y * s, z * s}; }
 
-    float dot(const Vec3& o) const { return x * o.x + y * o.y + z * o.z; }
+    constexpr float dot(const Vec3& o) const { return x * o.x + y * o.y + z * o.z; }
 
-    Vec3 cross(const Vec3& o) const
+    constexpr Vec3 cross(const Vec3& o) const
     {
         return {y * o.z - z * o.y,
                 z * o.x - x * o.z,
