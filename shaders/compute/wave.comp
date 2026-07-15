@@ -1,0 +1,36 @@
+// One step of the classic wave equation on a grid. The field texture packs
+// the current height in x and the previous height in y, so a single ping pong
+// pair carries the full state. Clamped sampling at the borders acts as a
+// reflective wall, which is why waves bounce off the table edges.
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(rg32f, binding = 0) writeonly uniform image2D uOut;
+
+uniform sampler2D uField;   // x = current height, y = previous height
+uniform vec2  uTexel;
+uniform vec2  uGrid;
+uniform float uWaveCoeff;   // c^2 * dt^2 / dx^2, keep below 0.5 for stability
+uniform float uDamping;
+
+void main()
+{
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (p.x >= int(uGrid.x) || p.y >= int(uGrid.y))
+    {
+        return;
+    }
+
+    vec2 uv = (vec2(p) + 0.5) * uTexel;
+    vec2 f = texture(uField, uv).xy;
+
+    float hL = texture(uField, uv - vec2(uTexel.x, 0.0)).x;
+    float hR = texture(uField, uv + vec2(uTexel.x, 0.0)).x;
+    float hB = texture(uField, uv - vec2(0.0, uTexel.y)).x;
+    float hT = texture(uField, uv + vec2(0.0, uTexel.y)).x;
+
+    float laplacian = hL + hR + hB + hT - 4.0 * f.x;
+    float next = 2.0 * f.x - f.y + uWaveCoeff * laplacian;
+    next *= uDamping;
+
+    imageStore(uOut, p, vec4(next, f.x, 0.0, 0.0));
+}
